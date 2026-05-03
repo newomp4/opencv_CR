@@ -1,0 +1,74 @@
+# V2 config — timelapse-optimized, resolution-aware stationary filter, no smoothing lag.
+video: "V2_CVSequence.mp4"
+
+model: "yolov8m.pt"
+conf: 0.32
+iou: 0.5
+
+inference:
+  imgsz: 1280
+  max_det: 400
+
+classes: [0, 2]
+
+# person #FF6207 → BGR [7, 98, 255]   car #F59E0B → BGR [11, 158, 245]
+class_colors_bgr:
+  0: [7, 98, 255, 255]
+  2: [11, 158, 245, 255]
+
+show_counting_line: false
+line:
+  start: [0.15, 0.62]
+  end: [0.85, 0.62]
+
+minimum_crossing_threshold: 4
+
+# ByteTrack — tuned for timelapse (objects move fast between frames)
+tracking:
+  track_activation_threshold: 0.25   # lower = pick up objects sooner
+  lost_track_buffer: 30              # shorter — objects vanish fast in timelapse
+  minimum_matching_threshold: 0.7    # slightly more forgiving matching
+  minimum_consecutive_frames: 1      # activate on first confident detection
+
+# Resolution-aware stationary filter.
+# max_displacement_frac is relative to frame diagonal (e.g. 0.012 = 1.2%).
+# On 4K (3840x2160) that's ~53px; on 1080p ~25px. Parked cars with only
+# detection jitter stay well under this. Cars that actually move blow past it.
+stationary_filter:
+  enabled: true
+  class_ids: [2]
+  min_frames_observed: 20
+  max_displacement_frac: 0.012
+  prune_absent_frames: 200
+
+# Smoothing DISABLED — on timelapse it causes boxes to visibly lag behind objects.
+smoothing:
+  enabled: false
+
+preview_scale: null
+output_dir: "outputs"
+
+export_preview_video: true
+export_composite_on_video: true
+export_alpha_png: true
+export_final_report: true
+preview_codec: "mp4v"
+composite_codec: "mp4v"
+
+alpha:
+  box_thickness: 1
+  box_color: [7, 98, 255, 255]
+  line_color: [7, 98, 255, 255]
+  line_thickness: 2
+  text_color: [255, 255, 255, 255]
+  id_label_font_size: 12
+  show_crossings_total: false
+
+preview:
+  box_thickness: 1
+  label_text_scale: 0.32
+  label_text_thickness: 1
+  label_text_padding: 4
+  show_status_bar: false
+
+device: null

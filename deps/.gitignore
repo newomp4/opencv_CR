@@ -1,0 +1,7 @@
+venv/
+__pycache__/
+*.pyc
+yolo_config/
+models/*.pt
+.matplotlib/
+.cache/

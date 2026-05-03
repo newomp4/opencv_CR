@@ -1,0 +1,13 @@
+venv/
+outputs/
+__pycache__/
+*.pyc
+Ultralytics/
+deps/.matplotlib/
+deps/.cache/
+deps/yolo_config/
+yolov8n.pt
+deps/models/*.pt
+opencv1.mp4
+.DS_Store
+.claude/

@@ -1,0 +1,52 @@
+# V3 config — production 4K, ByteTrack, alpha PNGs + report only.
+video: "/Users/owen/Downloads/OGSS1.mov"
+
+model: "yolov8m.pt"
+conf: 0.28
+iou: 0.45
+
+inference:
+  imgsz: 1280
+  max_det: 400
+
+classes: [0, 2]
+
+# person #FF6207 → BGR [7, 98, 255]   car #F59E0B → BGR [11, 158, 245]
+class_colors_bgr:
+  0: [7, 98, 255, 255]
+  2: [11, 158, 245, 255]
+
+# ByteTrack — long memory, forgiving re-association
+tracking:
+  track_activation_threshold: 0.15
+  lost_track_buffer: 150
+  minimum_matching_threshold: 0.7
+  minimum_consecutive_frames: 1
+
+# Stationary car filter
+stationary_filter:
+  enabled: true
+  class_ids: [2]
+  min_frames_observed: 20
+  max_displacement_frac: 0.012
+  prune_absent_frames: 200
+
+# Smoothing OFF for timelapse
+smoothing:
+  enabled: false
+
+output_dir: "outputs"
+
+export_preview_video: false
+export_composite_on_video: false
+export_alpha_png: true
+export_final_report: true
+
+# Overlay box/label appearance
+alpha:
+  box_thickness: 1
+  box_color: [7, 98, 255, 255]
+  font_scale: 0.5
+  font_thickness: 1
+
+device: "mps"

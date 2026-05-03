@@ -1,0 +1,43 @@
+Billboard people counter — quick start
+======================================
+
+1) Create the virtualenv and install Python deps (from this folder):
+
+   chmod +x setup_env.sh deps/export_prores_alpha.sh
+   ./setup_env.sh
+
+2) YOLO weights live in deps/models/ (e.g. yolov8n.pt). If missing, the first run downloads a .pt file into the project folder — move it into deps/models/ to keep things tidy.
+
+3) Edit config/default.yaml:
+   - video: your file (default opencv1.mp4 in this folder)
+   - classes: COCO ids to detect (default includes person=0 and car=2)
+   - class_colors_bgr: box colors per class id
+   - line.start / line.end: normalized [0,1] — counting line (invisible unless show_counting_line)
+   - stationary_filter: drop parked cars (class 2) when bbox center barely moves after N frames
+   - Swap line endpoints if inbound vs outbound should be reversed for your shot.
+
+4) Run (recommended — sets Matplotlib/cache dirs under deps/):
+
+   ./run.sh --config config/default.yaml
+
+   Or: source venv/bin/activate
+       export MPLCONFIGDIR="$(pwd)/deps/.matplotlib"
+       mkdir -p "$MPLCONFIGDIR"
+       python scripts/count_billboard.py --config config/default.yaml
+
+   Quick smoke test (first 120 frames only):
+
+   ./run.sh --config config/default.yaml --max-frames 120
+
+5) Outputs go to outputs/<timestamp>/:
+   - preview/preview_tracking.mp4 — boxes/labels (people + cars if enabled in config)
+   - composite_on_video/render_on_source.mp4 — overlay blended onto the source
+   - alpha_png/frame_000000.png — BGRA PNGs for external compositing
+   - summary.json — totals and counts_per_class
+   - final_report.txt / final_report.csv — read sheet (per-class inbound/outbound/total)
+
+6) Optional: ProRes 4444 with alpha from the PNG sequence (requires ffmpeg with prores):
+
+   ./deps/export_prores_alpha.sh outputs/<timestamp>/alpha_png overlay_4444.mov 29.97
+
+4K: use the same pipeline; set export paths as needed. The alpha PNGs match the source resolution (1080p test now, 4K when your input is 4K).

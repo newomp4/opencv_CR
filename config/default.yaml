@@ -1,0 +1,88 @@
+# Paths are relative to the project folder (opencv_CR/) unless absolute.
+video: "opencv1.mp4"
+
+# YOLO: m = better accuracy / fewer jittery boxes; s/n = faster. Weights in deps/models/.
+model: "yolov8m.pt"
+conf: 0.32
+iou: 0.5
+
+# Larger imgsz = better small / distant people (slower). null = Ultralytics default.
+inference:
+  imgsz: 1280
+  max_det: 400
+
+# COCO 80: 0=person, 2=car (add more ids if needed).
+classes: [0, 2]
+
+# BGR + A per class id for boxes/labels (alpha overlay uses these too).
+class_colors_bgr:
+  0: [0, 140, 255, 255]    # person — orange
+  2: [255, 180, 60, 255]   # car — light blue (BGR)
+
+# Virtual counting line in normalized coordinates [0,1] — used for LineZone math only.
+# Set show_counting_line: true to draw it on preview/alpha; default is invisible.
+show_counting_line: false
+line:
+  start: [0.15, 0.62]
+  end: [0.85, 0.62]
+
+# LineZone: higher = must straddle the line more decisively (reduces double-counts from bounce).
+minimum_crossing_threshold: 4
+
+# ByteTrack — higher activation + matching = stabler IDs; larger lost buffer = survives gaps.
+tracking:
+  track_activation_threshold: 0.3
+  lost_track_buffer: 90
+  minimum_matching_threshold: 0.8
+  minimum_consecutive_frames: 2
+
+# Drop “parked” objects: after min_frames_observed, remove if bbox center barely moved (px).
+stationary_filter:
+  enabled: true
+  class_ids: [2]              # COCO car; add other ids if needed
+  min_frames_observed: 45    # ~1.5s @ 30fps before judging (avoids killing new tracks)
+  max_center_displacement_px: 22
+  prune_absent_frames: 300   # forget track state after this many frames off-screen
+
+# Temporal box smoothing (moving average per track) — cuts bounding-box flicker.
+smoothing:
+  enabled: true
+  window_length: 7
+
+# Video writer: null = match input fps/size; or set scale for preview (e.g. 0.5).
+preview_scale: null
+
+# Outputs (relative to opencv_CR/)
+output_dir: "outputs"
+
+# Export modes:
+#   preview = supervision annotators (boxes/labels) burned into frames
+#   composite_on_video = same BGRA overlay as alpha_png, blended onto the source (separate render)
+#   alpha = transparent PNGs for external compositing
+export_preview_video: true
+export_composite_on_video: true
+export_alpha_png: true
+export_final_report: true   # final_report.txt + final_report.csv in the run folder
+preview_codec: "mp4v"   # OpenCV fourcc; use avc1/h264 if you rebuild OpenCV with FFmpeg
+composite_codec: "mp4v" # used for composite_on_source.mp4
+
+# Overlay appearance (BGRA). Per-class box colors come from class_colors_bgr; defaults below are fallback.
+alpha:
+  box_thickness: 1
+  box_color: [0, 140, 255, 255]    # fallback if class id missing from class_colors_bgr
+  line_color: [0, 140, 255, 255]   # counting line when show_counting_line is true
+  line_thickness: 2
+  text_color: [255, 255, 255, 255]
+  id_label_font_size: 12           # Pillow, alpha/composite overlay
+  show_crossings_total: false      # if true, draw only "crossings: N" on alpha (no in/out)
+
+# Preview (supervision) — match orange + thinner boxes + smaller #id tags
+preview:
+  box_thickness: 1
+  label_text_scale: 0.32
+  label_text_thickness: 1
+  label_text_padding: 4
+  show_status_bar: false           # no in/out/total text on preview (counting still in summary.json)
+
+# Processing
+device: null  # null = auto; or "cpu", "0", "mps" (Apple Silicon if supported)
